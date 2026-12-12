@@ -1001,16 +1001,18 @@
 
   // ---------------- Search & Routing ----------------
   function searchPois(query) {
-    const q = query.trim().toLowerCase();
+    const q = query.trim().toLowerCase().replace(/\s+/g, ' ');
     if (!q) return [];
     const origin = state.userLoc || { lat: CAIRO_DEFAULT[1], lon: CAIRO_DEFAULT[0] };
     const matches = [];
     for (const p of state.pois) {
       const en = (p.n || '').toLowerCase();
       const ar = (p.a || '').toLowerCase();
-      if (en.includes(q) || ar.includes(q)) {
+      const aliases = (p.al || '').toLowerCase();
+      const searchable = `${en} ${ar} ${aliases}`;
+      if (searchable.includes(q)) {
         let score = p.r || 40;
-        if (en.startsWith(q) || ar.startsWith(q)) score += 60;
+        if (en.startsWith(q) || ar.startsWith(q) || aliases.split('|').some((alias) => alias.trim().startsWith(q))) score += 60;
         if (p.c === 'university') score += 25;
         const distKm = haversineKm(origin.lat, origin.lon, p.la, p.lo);
         score -= Math.min(30, distKm * 0.25);

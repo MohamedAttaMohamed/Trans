@@ -42,6 +42,15 @@ class LaunchSmokeTests(unittest.TestCase):
         self.assertIn("naturalizeSpeech", ux)
         self.assertIn("chooseVoice", ux)
 
+    def test_police_academy_is_searchable_in_both_languages(self):
+        pois = json.loads((ROOT / "data" / "egypt_poi.json").read_text())
+        matches = [poi for poi in pois if poi.get("n") == "Police Academy"]
+        self.assertGreaterEqual(len(matches), 2)
+        for poi in matches:
+            aliases = poi.get("al", "")
+            self.assertIn("police academy", aliases.lower())
+            self.assertIn("اكاديمية الشرطة", aliases)
+
 
 if __name__ == "__main__":
     unittest.main()
