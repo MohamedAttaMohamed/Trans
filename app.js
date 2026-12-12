@@ -1256,13 +1256,37 @@
   function renderQuickSlots() {
     const recents = PersonalStore.getRecentFrequent(20);
     const el = document.getElementById('quick-slots');
-    if (!recents.length) {
+    el.replaceChildren();
+    const store = PersonalStore.getAll();
+    for (const slot of ['home', 'work']) {
+      const item = store[slot];
+      if (!item) continue;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'result-item recent-destination';
+      const main = document.createElement('span');
+      main.className = 'result-main';
+      const title = document.createElement('span');
+      title.className = 'result-name';
+      title.textContent = `${slot === 'home' ? '⌂' : '◈'} ${item.name || (slot === 'home' ? 'Home' : 'Work / Uni')}`;
+      const subtitle = document.createElement('span');
+      subtitle.className = 'result-sub';
+      subtitle.textContent = 'Saved commute destination';
+      main.append(title, subtitle);
+      button.appendChild(main);
+      button.onclick = () => selectTarget({
+        name: item.name,
+        lat: item.lat,
+        lon: item.lon,
+        cat: 'saved',
+        hint: slot,
+      });
+      el.appendChild(button);
+    }
+    if (!recents.length && !el.children.length) {
       el.classList.add('hidden');
-      el.replaceChildren();
       return;
     }
-
-    el.replaceChildren();
     recents.forEach((recent) => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -1328,28 +1352,35 @@
       rows.push({ id: bc.id, kind: 'breadcrumb', icon: 'star', rawName: bc.label, title: `● ${bc.label}`, sub: `${bc.lat.toFixed(4)}, ${bc.lon.toFixed(4)}`, lat: bc.lat, lon: bc.lon });
     }
 
-    list.innerHTML = rows.length
-      ? rows
-          .map(
-            (r, i) => `
-        <div class="saved-row" data-idx="${i}">
-          <div class="saved-row-main">
-            <div class="saved-row-title">${r.title}</div>
-            <div class="saved-row-sub">${r.sub}</div>
-          </div>
-          <button class="icon-btn" data-edit="${i}" title="Edit">✎</button>
-        </div>`
-          )
-          .join('')
-      : '<div class="step-card">No saved places yet. Long-tap any spot on the map or tap + Save Spot.</div>';
-
-    list.querySelectorAll('.saved-row-main').forEach((el) => {
-      const r = rows[Number(el.parentElement.dataset.idx)];
-      el.onclick = () => selectTarget({ name: r.rawName, lat: r.lat, lon: r.lon, cat: 'saved' });
-    });
-    list.querySelectorAll('[data-edit]').forEach((btn) => {
-      const r = rows[Number(btn.dataset.edit)];
-      btn.onclick = () => openManageModal({ id: r.id, name: r.rawName, icon: r.icon, lat: r.lat, lon: r.lon, kind: r.kind });
+    list.replaceChildren();
+    if (!rows.length) {
+      const empty = document.createElement('div');
+      empty.className = 'step-card';
+      empty.textContent = 'No saved places yet. Long-tap any spot on the map or tap + Save Spot.';
+      list.appendChild(empty);
+      return;
+    }
+    rows.forEach((row) => {
+      const savedRow = document.createElement('div');
+      savedRow.className = 'saved-row';
+      const main = document.createElement('div');
+      main.className = 'saved-row-main';
+      const title = document.createElement('div');
+      title.className = 'saved-row-title';
+      title.textContent = row.title;
+      const sub = document.createElement('div');
+      sub.className = 'saved-row-sub';
+      sub.textContent = row.sub;
+      main.append(title, sub);
+      main.onclick = () => selectTarget({ name: row.rawName, lat: row.lat, lon: row.lon, cat: 'saved' });
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'icon-btn';
+      edit.title = 'Edit';
+      edit.textContent = '✎';
+      edit.onclick = () => openManageModal({ id: row.id, name: row.rawName, icon: row.icon, lat: row.lat, lon: row.lon, kind: row.kind });
+      savedRow.append(main, edit);
+      list.appendChild(savedRow);
     });
   }
 

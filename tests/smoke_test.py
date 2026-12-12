@@ -56,6 +56,25 @@ class LaunchSmokeTests(unittest.TestCase):
         self.assertIn("else if (error.code === 2)", app)
         self.assertNotIn("showGpsAlert('GPS Unavailable'", app)
 
+    def test_home_work_quick_commute_and_store_fixes_exist(self):
+        app = (ROOT / "app.js").read_text()
+        self.assertIn("for (const slot of ['home', 'work'])", app)
+        personal_store = (ROOT / "personal_store.js").read_text()
+        self.assertIn("validLocation(payload.home)", personal_store)
+        store = (ROOT / "store" / "index.html").read_text()
+        self.assertIn("Open MisrNav", store)
+        self.assertNotIn("com.harkhuf.map-v1.0.0.apk", store)
+
+    def test_pwa_icons_and_cache_version_are_present(self):
+        manifest = json.loads((ROOT / "manifest.json").read_text())
+        sizes = {icon["sizes"] for icon in manifest["icons"]}
+        self.assertIn("192x192", sizes)
+        self.assertIn("512x512", sizes)
+        self.assertTrue((ROOT / "icons" / "misrnav-192.png").is_file())
+        self.assertTrue((ROOT / "icons" / "misrnav-512.png").is_file())
+        worker = (ROOT / "sw.js").read_text()
+        self.assertIn("misrnav-v11", worker)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -50,6 +50,19 @@
     } catch (e) {
       console.warn('[PersonalStore] write failed:', e);
     }
+
+    function validCoordinate(value) {
+      return typeof value === 'number' && Number.isFinite(value);
+    }
+
+    function validLocation(value) {
+      return value && validCoordinate(value.lat) && validCoordinate(value.lon)
+        && value.lat >= -90 && value.lat <= 90 && value.lon >= -180 && value.lon <= 180;
+    }
+
+    function cleanName(value, fallback = 'Saved Spot') {
+      return typeof value === 'string' ? value.trim().slice(0, 48) || fallback : fallback;
+    }
   }
 
   global.PersonalStore = {
@@ -61,7 +74,7 @@
       const state = readStore();
       state[slot] = {
         id: slot,
-        name: name || (slot === 'home' ? 'Home' : 'Work / Uni'),
+        name: cleanName(name, slot === 'home' ? 'Home' : 'Work / Uni'),
         icon: slot === 'home' ? 'home' : 'work',
         lat,
         lon,
@@ -192,11 +205,27 @@
       if (!payload || typeof payload !== 'object') return false;
       const cur = readStore();
       const next = {
-        home: payload.home && typeof payload.home.lat === 'number' ? payload.home : cur.home,
-        work: payload.work && typeof payload.work.lat === 'number' ? payload.work : cur.work,
-        favorites: Array.isArray(payload.favorites) ? payload.favorites : cur.favorites,
-        breadcrumbs: Array.isArray(payload.breadcrumbs) ? payload.breadcrumbs : cur.breadcrumbs,
-        recents: Array.isArray(payload.recents) ? payload.recents : cur.recents,
+        home: validLocation(payload.home) ? { ...payload.home, name: cleanName(payload.home.name, 'Home') } : cur.home,
+        work: validLocation(payload.work) ? { ...payload.work, name: cleanName(payload.work.name, 'Work / Uni') } : cur.work,
+        favorites: Array.isArray(payload.favorites)
+          ? payload.favorites.filter(validLocation).slice(0, 200).map((item) => ({
+              ...item,
+              name: cleanName(item.name),
+              icon: ICONS[item.icon] ? item.icon : 'flag',
+            }))
+          : cur.favorites,
+        breadcrumbs: Array.isArray(payload.breadcrumbs)
+          ? payload.breadcrumbs.filter(validLocation).slice(0, 200).map((item) => ({
+              ...item,
+              label: cleanName(item.label, `Pin #${payload.breadcrumbs.indexOf(item) + 1}`),
+            }))
+          : cur.breadcrumbs,
+        recents: Array.isArray(payload.recents)
+          ? payload.recents.filter(validLocation).slice(0, 30).map((item) => ({
+              ...item,
+              name: cleanName(item.name, 'Pinned location'),
+            }))
+          : cur.recents,
       };
       writeStore(next);
       return true;

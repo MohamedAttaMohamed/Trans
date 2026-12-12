@@ -124,6 +124,15 @@ Then open [http://localhost:8080/](http://localhost:8080/) in your browser.
 
 For the full offline/PWA experience, serve over localhost or HTTPS. Add MisrNav to the home screen from a supported browser; the app shell and bundled map assets are cached for offline use.
 
+## Testing
+
+```bash
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
 
 ---
 
