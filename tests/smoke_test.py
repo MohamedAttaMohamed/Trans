@@ -35,6 +35,13 @@ class LaunchSmokeTests(unittest.TestCase):
         for asset in ("./index.html", "./app.js", "./data/egypt_tiles.wasm", "./data/egypt_roads.wasm"):
             self.assertIn(asset, worker)
 
+    def test_audio_engine_has_natural_voice_preferences(self):
+        ux = (ROOT / "ux_features.js").read_text()
+        self.assertIn("ar-EG", ux)
+        self.assertIn("speechQueue", ux)
+        self.assertIn("naturalizeSpeech", ux)
+        self.assertIn("chooseVoice", ux)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -138,6 +138,9 @@
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(phraseObj.ar);
       u.lang = 'ar-EG';
+      u.rate = 0.92;
+      u.pitch = 1.02;
+      u.volume = 1.0;
       window.speechSynthesis.speak(u);
     }
   }

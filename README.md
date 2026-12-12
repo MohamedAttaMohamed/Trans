@@ -64,6 +64,7 @@ Egypt's mobility environment is fragmented: major transit networks, informal mic
 ### 🎨 **UI/UX, Accessibility & Privacy**
 - **Bilingual Arabic RTL / English**: Instant UI and map label switching (`ع` / `EN`).
 - **Voice Guidance & Haptics**: Offline Web Speech TTS (Arabic & English) + turn vibration feedback.
+- **Natural Bilingual Audio**: Queued, deduplicated Arabic/Egyptian and English speech with automatic high-quality local voice selection and clearer navigation phrasing.
 - **WCAG AA High-Contrast Mode**: Toggleable AMOLED dark / high-contrast theme (`◐`).
 - **Map Layer Filters (`🗺`)**: Independently toggle Metro/Rail lines, Stations, Military/Restricted Zones (`Tariqi`), and POIs.
 - **Tap-to-Inspect**: Tap any station or restricted zone on the map for details and quick routing.

@@ -174,6 +174,9 @@
   let voiceEnabled = localStorage.getItem(VOICE_KEY) !== '0';
   let highContrast = localStorage.getItem(CONTRAST_KEY) === '1';
   let lastSpokenAt = 0;
+  let lastSpokenKey = '';
+  let speechQueue = [];
+  let speechRunning = false;
 
   function t(key) {
     return (STRINGS[lang] && STRINGS[lang][key]) || STRINGS.en[key] || key;
@@ -258,6 +261,11 @@
   function applyVoice(enabled) {
     voiceEnabled = !!enabled;
     localStorage.setItem(VOICE_KEY, voiceEnabled ? '1' : '0');
+    if (!voiceEnabled && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      speechQueue = [];
+      speechRunning = false;
+    }
     const btn = document.getElementById('btn-toggle-voice');
     if (btn) {
       btn.classList.toggle('active', voiceEnabled);
@@ -275,15 +283,91 @@
     if (!voiceEnabled || !('speechSynthesis' in window)) return;
     const now = Date.now();
     if (!force && now - lastSpokenAt < 6000) return;
+    const text = lang === 'ar' ? (arText || enText) : (enText || arText);
+    if (!text || !text.trim()) return;
+    const key = `${lang}:${text}`;
+    if (!force && key === lastSpokenKey) return;
+    lastSpokenKey = key;
     lastSpokenAt = now;
-    try {
+
+    if (force) {
       window.speechSynthesis.cancel();
-      const text = lang === 'ar' ? (arText || enText) : (enText || arText);
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = lang === 'ar' ? 'ar-EG' : 'en-US';
-      u.rate = 1.0;
+      speechQueue = [];
+      speechRunning = false;
+    }
+
+    speechQueue.push({ text: text.trim(), lang });
+    if (!speechRunning) drainSpeechQueue();
+  }
+
+  function chooseVoice(language) {
+    const voices = window.speechSynthesis.getVoices();
+    if (!voices.length) return null;
+    const prefix = language === 'ar' ? 'ar' : 'en';
+    const preferredNames = language === 'ar'
+      ? ['egypt', 'arabic', 'nasser', 'sami', 'salma', 'mena']
+      : ['natural', 'siri', 'samantha', 'daniel', 'google uk', 'google us'];
+
+    const ranked = voices
+      .filter((voice) => !voice.lang || voice.lang.toLowerCase().startsWith(prefix))
+      .sort((a, b) => {
+        const aName = `${a.name || ''} ${a.lang || ''}`.toLowerCase();
+        const bName = `${b.name || ''} ${b.lang || ''}`.toLowerCase();
+        const aScore = preferredNames.findIndex((name) => aName.includes(name));
+        const bScore = preferredNames.findIndex((name) => bName.includes(name));
+        const scoreA = aScore >= 0 ? 100 - aScore : 0;
+        const scoreB = bScore >= 0 ? 100 - bScore : 0;
+        return scoreB - scoreA;
+      });
+    return ranked[0] || null;
+  }
+
+  function naturalizeSpeech(text, language) {
+    if (language === 'ar') {
+      return text
+        .replace(/EGP/g, 'جنيه')
+        .replace(/GPS/g, 'جي بي إس')
+        .replace(/km/g, 'كيلومتر')
+        .replace(/min/g, 'دقيقة')
+        .replace(/\s+/g, ' ')
+        .replace(/،/g, '، ')
+        .trim();
+    }
+    return text
+      .replace(/\bEGP\b/g, 'Egyptian pounds')
+      .replace(/\bGPS\b/g, 'GPS')
+      .replace(/\bkm\b/g, 'kilometers')
+      .replace(/\bmin\b/g, 'minutes')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function drainSpeechQueue() {
+    if (speechRunning || !speechQueue.length) return;
+    speechRunning = true;
+    const item = speechQueue.shift();
+    try {
+      const spokenLanguage = item.lang;
+      const u = new SpeechSynthesisUtterance(naturalizeSpeech(item.text, spokenLanguage));
+      u.lang = spokenLanguage === 'ar' ? 'ar-EG' : 'en-US';
+      u.rate = spokenLanguage === 'ar' ? 0.92 : 0.96;
+      u.pitch = 1.02;
+      u.volume = 1.0;
+      const voice = chooseVoice(spokenLanguage);
+      if (voice) u.voice = voice;
+      u.onend = () => {
+        speechRunning = false;
+        drainSpeechQueue();
+      };
+      u.onerror = () => {
+        speechRunning = false;
+        drainSpeechQueue();
+      };
       window.speechSynthesis.speak(u);
-    } catch (_) {}
+    } catch (_) {
+      speechRunning = false;
+      drainSpeechQueue();
+    }
   }
 
   function vibrate(pattern = [40]) {
@@ -298,6 +382,12 @@
     applyLanguage(lang);
     applyContrast(highContrast);
     applyVoice(voiceEnabled);
+    if ('speechSynthesis' in window && typeof window.speechSynthesis.getVoices === 'function') {
+      window.speechSynthesis.getVoices();
+      if (typeof window.speechSynthesis.addEventListener === 'function') {
+        window.speechSynthesis.addEventListener('voiceschanged', () => window.speechSynthesis.getVoices());
+      }
+    }
   }
 
   window.MisrUX = {
