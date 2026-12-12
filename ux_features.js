@@ -1,0 +1,197 @@
+(function () {
+  const LANG_KEY = 'misrnav_lang_v1';
+  const VOICE_KEY = 'misrnav_voice_v1';
+  const CONTRAST_KEY = 'misrnav_contrast_v1';
+
+  const STRINGS = {
+    en: {
+      searchPlaceholder: 'Where to? / Paste Google Maps link',
+      remaining: 'remaining',
+      arrival: 'arrival',
+      stop: 'Stop',
+      start: 'Start',
+      calculating: 'Calculating progress…',
+      savedTitle: 'Saved & Breadcrumbs',
+      savedSub: 'Long-tap anywhere on map to pin or go',
+      setHome: '⌂ Set Home Here',
+      setWork: '◈ Set Work/Uni Here',
+      saveSpot: '+ Save Spot',
+      dropCrumb: '● Drop Breadcrumb',
+      walk: 'Walk',
+      drive: 'Drive',
+      transit: 'Transit',
+      microbus: 'Microbus',
+      rail: 'Rail',
+      selectedLocation: 'Selected Location',
+      saveBreadcrumb: 'Save / Breadcrumb',
+      goTo: 'Go To',
+      cancel: 'Cancel',
+      saveLocation: 'Save Location',
+      save: 'Save',
+      savedSpot: 'Saved Spot',
+      delete: 'Delete',
+      update: 'Update',
+      close: 'Close',
+      voiceOn: 'Voice guidance enabled',
+      voiceOff: 'Voice guidance muted',
+      militaryWarn: 'Restricted / Military Zone nearby',
+    },
+    ar: {
+      searchPlaceholder: 'إلى أين؟ / الصق رابط خرائط جوجل',
+      remaining: 'متبقي',
+      arrival: 'الوصول',
+      stop: 'إيقاف',
+      start: 'ابدأ',
+      calculating: 'جاري حساب التقدم…',
+      savedTitle: 'الأماكن المحفوظة والعلامات',
+      savedSub: 'اضغط مطولاً على الخريطة للحفظ أو الذهاب',
+      setHome: '⌂ تعيين المنزل هنا',
+      setWork: '◈ تعيين العمل/الجامعة',
+      saveSpot: '+ حفظ موقع',
+      dropCrumb: '● إضافة علامة',
+      walk: 'مشي',
+      drive: 'قيادة',
+      transit: 'مترو/نقل',
+      microbus: 'ميكروباص',
+      rail: 'قطار',
+      selectedLocation: 'الموقع المحدد',
+      saveBreadcrumb: 'حفظ / علامة',
+      goTo: 'انطلاق',
+      cancel: 'إلغاء',
+      saveLocation: 'حفظ الموقع',
+      save: 'حفظ',
+      savedSpot: 'موقع محفوظ',
+      delete: 'حذف',
+      update: 'تحديث',
+      close: 'إغلاق',
+      voiceOn: 'تم تفعيل التوجيه الصوتي',
+      voiceOff: 'تم كتم التوجيه الصوتي',
+      militaryWarn: 'تنبيه: منطقة عسكرية / محظورة قريبة',
+    },
+  };
+
+  let lang = localStorage.getItem(LANG_KEY) === 'ar' ? 'ar' : 'en';
+  let voiceEnabled = localStorage.getItem(VOICE_KEY) !== '0';
+  let highContrast = localStorage.getItem(CONTRAST_KEY) === '1';
+  let lastSpokenAt = 0;
+
+  function t(key) {
+    return (STRINGS[lang] && STRINGS[lang][key]) || STRINGS.en[key] || key;
+  }
+
+  function applyLanguage(newLang) {
+    lang = newLang === 'ar' ? 'ar' : 'en';
+    localStorage.setItem(LANG_KEY, lang);
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+    const setText = (id, key) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = t(key);
+    };
+    const searchEl = document.getElementById('search-input');
+    if (searchEl) searchEl.placeholder = t('searchPlaceholder');
+
+    setText('btn-stop-tracking', 'stop');
+    setText('btn-start-tracking', 'start');
+    setText('btn-save-home', 'setHome');
+    setText('btn-save-work', 'setWork');
+    setText('btn-save-fav', 'saveSpot');
+    setText('btn-drop-crumb', 'dropCrumb');
+    setText('longtap-title', 'selectedLocation');
+    setText('btn-longtap-save', 'saveBreadcrumb');
+    setText('btn-longtap-go', 'goTo');
+    setText('btn-longtap-cancel', 'cancel');
+    setText('save-modal-heading', 'saveLocation');
+    setText('btn-save-cancel', 'cancel');
+    setText('btn-save-confirm', 'save');
+    setText('btn-manage-delete', 'delete');
+    setText('btn-manage-save', 'update');
+    setText('btn-manage-go', 'goTo');
+    setText('btn-manage-close', 'close');
+
+    document.querySelectorAll('.mode-tab[data-mode]').forEach((btn) => {
+      const m = btn.dataset.mode;
+      if (STRINGS[lang][m]) btn.textContent = STRINGS[lang][m];
+    });
+
+    const langBtn = document.getElementById('btn-toggle-lang');
+    if (langBtn) langBtn.textContent = lang === 'ar' ? 'EN' : 'ع';
+  }
+
+  function toggleLanguage() {
+    applyLanguage(lang === 'en' ? 'ar' : 'en');
+    return lang;
+  }
+
+  function applyContrast(enabled) {
+    highContrast = !!enabled;
+    localStorage.setItem(CONTRAST_KEY, highContrast ? '1' : '0');
+    document.body.classList.toggle('high-contrast', highContrast);
+    const btn = document.getElementById('btn-toggle-contrast');
+    if (btn) btn.classList.toggle('active', highContrast);
+  }
+
+  function toggleContrast() {
+    applyContrast(!highContrast);
+    return highContrast;
+  }
+
+  function applyVoice(enabled) {
+    voiceEnabled = !!enabled;
+    localStorage.setItem(VOICE_KEY, voiceEnabled ? '1' : '0');
+    const btn = document.getElementById('btn-toggle-voice');
+    if (btn) {
+      btn.classList.toggle('active', voiceEnabled);
+      btn.textContent = voiceEnabled ? '🔊' : '🔇';
+    }
+  }
+
+  function toggleVoice() {
+    applyVoice(!voiceEnabled);
+    if (voiceEnabled) speak(t('voiceOn'), t('voiceOn'), true);
+    return voiceEnabled;
+  }
+
+  function speak(enText, arText, force = false) {
+    if (!voiceEnabled || !('speechSynthesis' in window)) return;
+    const now = Date.now();
+    if (!force && now - lastSpokenAt < 6000) return;
+    lastSpokenAt = now;
+    try {
+      window.speechSynthesis.cancel();
+      const text = lang === 'ar' ? (arText || enText) : (enText || arText);
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang === 'ar' ? 'ar-EG' : 'en-US';
+      u.rate = 1.0;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
+  function vibrate(pattern = [40]) {
+    try {
+      if (navigator && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(pattern);
+      }
+    } catch (_) {}
+  }
+
+  function init() {
+    applyLanguage(lang);
+    applyContrast(highContrast);
+    applyVoice(voiceEnabled);
+  }
+
+  window.MisrUX = {
+    init,
+    t,
+    getLang: () => lang,
+    isVoiceEnabled: () => voiceEnabled,
+    isHighContrast: () => highContrast,
+    toggleLanguage,
+    toggleContrast,
+    toggleVoice,
+    speak,
+    vibrate,
+  };
+})();
