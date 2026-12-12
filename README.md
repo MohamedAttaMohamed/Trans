@@ -2,20 +2,22 @@
 
 **100% Offline Egyptian Vector Map, A* Road Routing & Multi-Modal Transit Navigator**
 
-MisrNav is a high-performance, zero-network, privacy-first navigation and transit application built for Egypt. It runs directly on any static HTTP server (`index.html`, `xloaderx9.html`, `xupdaterx9.html`) with WebAssembly-backed vector map tiles, offline road routing, and bilingual Arabic/English RTL support.
+MisrNav is a privacy-first, installable navigation and transit application built for everyday movement across Egypt. It combines offline vector mapping, road and multimodal routing, live GPS guidance, Egyptian transit information, emergency tools, and saved places in one bilingual Arabic/English experience.
+
+The app runs as a static web application and can be installed as a PWA on supported browsers. With a service worker, web app manifest, and bundled WebAssembly assets, its core map, routing, and utility features remain usable without a network connection. No API keys, backend account, analytics service, or cloud database is required.
 
 ---
 
 ## 📖 About & The Idea
 
-Navigating Egypt's dense urban corridors and inter-city networks requires more than generic turn-by-turn maps. Commuters face underground dead zones, multi-modal transfers (Metro → Microbus → LRT → Railway), dynamic informal transit hubs, restricted zones, and expensive mobile data.
+Egypt's mobility environment is fragmented: major transit networks, informal microbuses, railways, road traffic, restricted zones, and weak mobile coverage can affect the same journey. MisrNav was created to help commuters, travelers, and people in low-connectivity areas make decisions with one consistent, local-first tool.
 
-**MisrNav** unifies three specialized Egyptian mapping & transit systems into a single **zero-network, zero-tracking static bundle**:
+**MisrNav** brings three complementary capabilities into one offline-first application:
 1. **Hukuf Map**: Compact WebAssembly vector map of Egypt, 105K-node A* arterial routing, personal survival pins (Home, Work/Uni, Flag, Urgent, Star, Breadcrumbs), and arterial Microbus safe-zones.
 2. **Sekka & Transport**: Complete bilingual transit graph covering Cairo Metro Lines 1, 2, 3, LRT, Monorail East, Ring Road BRT, and 18 Egyptian Railways inter-city stations—complete with EGP fare estimation and operating timetables.
 3. **Tariqi**: Restricted / military zone overlays with route intersection warnings and native Arabic RTL label shaping.
 
-**Core Philosophy:** Everything—maps, routing, search, transit planning, Qibla/prayer math, cost comparison, and personal places—works **100% offline** in the browser or WebView without any backend server, API keys, or analytics.
+**Core Philosophy:** Keep essential journeys understandable and usable offline. Map tiles, routing data, station knowledge, search, navigation utilities, and personal data stay on the device, while the interface works in both English and Arabic with RTL support.
 
 ---
 
@@ -27,7 +29,9 @@ Navigating Egypt's dense urban corridors and inter-city networks requires more t
 | **Offline Data & Binary Storage** | WebAssembly (`.wasm`) memory-mapped archives (`egypt_tiles.wasm`, `egypt_roads.wasm`, `egypt_glyphs.wasm`), JSON Geo-datasets |
 | **Routing & Graph Algorithms** | Custom HKRG v2 Contracted Graph A* Router (`binary_router.js`), Transfer-penalized Multi-Modal Transit BFS/Dijkstra (`transit_planner.js`), Point-in-Polygon zone checks |
 | **Frontend & UI** | Vanilla ES6+ JavaScript, HTML5, CSS3 (AMOLED Dark & WCAG AA High Contrast, CSS Logical/RTL support), Inline SVG (Schematic Metro Map) |
-| **Device & Browser APIs** | Geolocation API, DeviceOrientation Compass, Web Speech API (`speechSynthesis` AR/EN TTS), Vibration API (Haptics), `localStorage` + JSON File Export/Import |
+| **Device & Browser APIs** | Geolocation API, DeviceOrientation Compass, Web Speech API (`speechSynthesis` AR/EN TTS), Vibration API (Haptics), `localStorage`, Clipboard API, Web Share/File APIs, and JSON backup/restore |
+| **Offline Installation** | Web App Manifest, SVG app icon, and Service Worker cache for the app shell, map assets, routing assets, and data |
+| **Testing & Validation** | Python `unittest` launch smoke tests, HTTP asset verification, browser runtime validation, and static WebAssembly asset checks |
 | **Astronomical & Utility Math** | Offline Solar Declination & Equation of Time (Egyptian General Authority of Survey prayer times), Spherical Trigonometry (Qibla bearing & Haversine) |
 | **Deployment** | Zero-build static bundle compatible with any HTTP server, PWA/WebView (Flutter & React Native), or `xloaderx9.html` / `xupdaterx9.html` pipeline |
 
@@ -86,6 +90,12 @@ Navigating Egypt's dense urban corridors and inter-city networks requires more t
 ├── tracking_mode.js             # Live GPS telemetry, off-route & safe-zone engine
 ├── sync.js                      # Offline sync helper
 ├── styles.css                   # AMOLED Dark & High Contrast styles
+├── manifest.json                # Installable PWA metadata
+├── sw.js                        # Offline app-shell and asset cache
+├── icons/
+│   └── misrnav.svg              # PWA application icon
+├── tests/
+│   └── smoke_test.py            # Launch and required-file smoke tests
 ├── data/
 │   ├── egypt_tiles.wasm         # Offline Egypt vector map tiles
 │   ├── egypt_roads.wasm         # Offline A* road graph
@@ -119,7 +129,7 @@ For the full offline/PWA experience, serve over localhost or HTTPS. Add MisrNav 
 ## 👤 Author & Bio
 
 **Mohamed Atta Mohamed**  
-Software Engineer & Systems Builder focused on offline-first geospatial tools, Egyptian public transit optimization, and privacy-preserving mobile/web architectures.
+Software engineer and systems builder creating practical, privacy-respecting geospatial tools for Egypt. Mohamed Atta Mohamed designs and develops MisrNav around local-first software, accessible bilingual interfaces, offline navigation, public-transit planning, and resilient experiences for low-connectivity environments.
 
 - **GitHub:** [@MohamedAttaMohamed](https://github.com/MohamedAttaMohamed)
 - **Repository:** [MohamedAttaMohamed/Trans](https://github.com/MohamedAttaMohamed/Trans)
