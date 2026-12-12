@@ -35,6 +35,26 @@
       voiceOn: 'Voice guidance enabled',
       voiceOff: 'Voice guidance muted',
       militaryWarn: 'Restricted / Military Zone nearby',
+      egp: 'EGP',
+      enable: 'Enable',
+      locRequired: 'Location Required',
+      locBlockedTitle: 'Location Blocked',
+      locBlockedDesc: 'Allow location access for live compass tracking.',
+      permRequiredTitle: 'Permission Required',
+      permRequiredDesc: 'Allow location access so MisrNav can lock onto your position.',
+      gpsDisabledTitle: 'GPS & Location Disabled',
+      gpsDisabledDesc: 'Turn on GPS / Location Services on your device.',
+      exportPlaces: '↓ Export JSON',
+      importPlaces: '↑ Import JSON',
+      importSuccess: 'Saved places imported',
+      importFail: 'Invalid backup JSON file',
+      layersTitle: 'Map Layers',
+      layerLines: 'Metro & Rail Lines',
+      layerStations: 'Transit & Rail Stations',
+      layerMilitary: 'Military / Restricted Zones',
+      layerPois: 'Places & POIs',
+      interchange: 'Interchange Station',
+      militaryNotice: 'Restricted area — entry or photography prohibited',
     },
     ar: {
       searchPlaceholder: 'إلى أين؟ / الصق رابط خرائط جوجل',
@@ -67,6 +87,26 @@
       voiceOn: 'تم تفعيل التوجيه الصوتي',
       voiceOff: 'تم كتم التوجيه الصوتي',
       militaryWarn: 'تنبيه: منطقة عسكرية / محظورة قريبة',
+      egp: 'ج.م',
+      enable: 'تفعيل',
+      locRequired: 'الموقع مطلوب',
+      locBlockedTitle: 'الموقع محظور',
+      locBlockedDesc: 'اسمح بالوصول للموقع لتفعيل البوصلة والتتبع المباشر.',
+      permRequiredTitle: 'الإذن مطلوب',
+      permRequiredDesc: 'اسمح بالوصول للموقع لتحديد مكانك على الخريطة.',
+      gpsDisabledTitle: 'خدمة الموقع معطلة',
+      gpsDisabledDesc: 'قم بتشغيل GPS / خدمات الموقع على جهازك.',
+      exportPlaces: '↓ تصدير JSON',
+      importPlaces: '↑ استيراد JSON',
+      importSuccess: 'تم استيراد الأماكن المحفوظة',
+      importFail: 'ملف النسخ الاحتياطي غير صالح',
+      layersTitle: 'طبقات الخريطة',
+      layerLines: 'خطوط المترو والقطار',
+      layerStations: 'محطات النقل والسكك الحديدية',
+      layerMilitary: 'المناطق العسكرية والمحظورة',
+      layerPois: 'الأماكن والمعالم',
+      interchange: 'محطة تبادلية',
+      militaryNotice: 'منطقة محظورة — ممنوع الدخول أو التصوير',
     },
   };
 
@@ -98,6 +138,14 @@
     setText('btn-save-work', 'setWork');
     setText('btn-save-fav', 'saveSpot');
     setText('btn-drop-crumb', 'dropCrumb');
+    setText('btn-export-places', 'exportPlaces');
+    setText('btn-import-places', 'importPlaces');
+    setText('btn-gps-retry', 'enable');
+    setText('layers-title', 'layersTitle');
+    setText('lbl-layer-lines', 'layerLines');
+    setText('lbl-layer-stations', 'layerStations');
+    setText('lbl-layer-military', 'layerMilitary');
+    setText('lbl-layer-pois', 'layerPois');
     setText('longtap-title', 'selectedLocation');
     setText('btn-longtap-save', 'saveBreadcrumb');
     setText('btn-longtap-go', 'goTo');

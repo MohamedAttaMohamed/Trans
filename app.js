@@ -31,6 +31,8 @@
     managingItem: null,
     selectedIcon: 'flag',
     managingIcon: 'flag',
+    layers: { lines: true, stations: true, military: true, pois: true },
+    lastGpsAlertKey: null,
   };
 
   // ---------------- System Bars (Lock Dark) ----------------
@@ -558,10 +560,70 @@
           },
           paint: { 'text-color': '#f8fafc', 'text-halo-color': '#0b0d12', 'text-halo-width': 1.4 },
         });
+        map.on('click', 'transit-stations-dot', (e) => {
+          const feat = e.features && e.features[0];
+          if (!feat || !feat.properties) return;
+          const p = feat.properties;
+          const curLang = window.MisrUX ? window.MisrUX.getLang() : 'en';
+          const title = curLang === 'ar' ? (p.ar || p.en) : (p.en || p.ar);
+          const linesLabel = curLang === 'ar' ? (p.linesAr || '') : (p.linesEn || '');
+          const inter = p.interchange && window.MisrUX ? ` • ${window.MisrUX.t('interchange')}` : '';
+          openInspectModal(title, `${linesLabel}${inter}`, feat.geometry.coordinates[1], feat.geometry.coordinates[0], true);
+        });
+        map.on('click', 'railway-stations-dot', (e) => {
+          const feat = e.features && e.features[0];
+          if (!feat || !feat.properties) return;
+          const p = feat.properties;
+          const curLang = window.MisrUX ? window.MisrUX.getLang() : 'en';
+          const title = curLang === 'ar' ? (p.ar || p.en) : (p.en || p.ar);
+          const sub = curLang === 'ar' ? 'سكك حديد مصر' : 'Egyptian Railways (Sekka)';
+          openInspectModal(title, sub, feat.geometry.coordinates[1], feat.geometry.coordinates[0], true);
+        });
+        map.on('click', 'military-zones-fill', (e) => {
+          const feat = e.features && e.features[0];
+          if (!feat || !feat.properties) return;
+          const p = feat.properties;
+          const curLang = window.MisrUX ? window.MisrUX.getLang() : 'en';
+          const title = curLang === 'ar' ? (p.ar || p.en) : (p.en || p.ar);
+          const notice = window.MisrUX ? window.MisrUX.t('militaryNotice') : 'Restricted area';
+          openInspectModal(title, notice, e.lngLat.lat, e.lngLat.lng, false);
+        });
       } else {
         map.getSource('transit-stations').setData(stGeo);
       }
     }
+    applyLayerVisibility();
+  }
+
+  function applyLayerVisibility() {
+    const map = state.map;
+    if (!map || !map.isStyleLoaded()) return;
+    const setVis = (layerId, visible) => {
+      if (map.getLayer(layerId)) {
+        map.setLayoutProperty(layerId, 'visibility', visible ? 'visible' : 'none');
+      }
+    };
+    setVis('rail-tracks-line', state.layers.lines);
+    setVis('railway-lines-stroke', state.layers.lines);
+    setVis('transit-stations-dot', state.layers.stations);
+    setVis('transit-stations-label', state.layers.stations);
+    setVis('railway-stations-dot', state.layers.stations);
+    setVis('railway-stations-label', state.layers.stations);
+    setVis('military-zones-fill', state.layers.military);
+    setVis('military-zones-border', state.layers.military);
+    if (!state.tracking.active) {
+      setVis('places-dots', state.layers.pois);
+      setVis('places-labels', state.layers.pois);
+    }
+  }
+
+  function openInspectModal(title, subtitle, lat, lon, allowNav = true) {
+    state.pendingLongTapCoords = allowNav ? { lat, lon, name: title } : null;
+    document.getElementById('longtap-title').textContent = title;
+    document.getElementById('longtap-coords').textContent = subtitle || `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+    document.getElementById('btn-longtap-save').classList.toggle('hidden', !allowNav);
+    document.getElementById('btn-longtap-go').classList.toggle('hidden', !allowNav);
+    document.getElementById('longtap-modal').classList.remove('hidden');
   }
 
   function refreshPersonalPins() {
@@ -869,14 +931,23 @@
       }
       if (!granted) {
         state.watchStarted = false;
-        showGpsAlert('Permission Required', 'Allow location access so Harkhuf can lock onto your position.');
+        state.lastGpsAlertKey = 'perm';
+        showGpsAlert(
+          window.MisrUX ? window.MisrUX.t('permRequiredTitle') : 'Permission Required',
+          window.MisrUX ? window.MisrUX.t('permRequiredDesc') : 'Allow location access so MisrNav can lock onto your position.'
+        );
         return;
       }
       if (!status.gpsEnabled && !status.networkEnabled) {
         state.watchStarted = false;
-        showGpsAlert('GPS is Turned Off', 'Turn on Location / GPS in your phone Quick Settings.');
+        state.lastGpsAlertKey = 'disabled';
+        showGpsAlert(
+          window.MisrUX ? window.MisrUX.t('gpsDisabledTitle') : 'GPS is Turned Off',
+          window.MisrUX ? window.MisrUX.t('gpsDisabledDesc') : 'Turn on Location / GPS in your phone Quick Settings.'
+        );
         return;
       }
+      state.lastGpsAlertKey = null;
       hideGpsAlert();
       window.onLocationUpdate = (loc) => onGpsFix(loc);
       if (!state.watchStarted) {
@@ -903,7 +974,13 @@
     } else if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (pos) => onGpsFix(pos.coords),
-        () => showGpsAlert('Location Blocked', 'Allow location access for live compass tracking.'),
+        () => {
+          state.lastGpsAlertKey = 'blocked';
+          showGpsAlert(
+            window.MisrUX ? window.MisrUX.t('locBlockedTitle') : 'Location Blocked',
+            window.MisrUX ? window.MisrUX.t('locBlockedDesc') : 'Allow location access for live compass tracking.'
+          );
+        },
         { enableHighAccuracy: true, timeout: 8000 }
       );
       navigator.geolocation.watchPosition((pos) => onGpsFix(pos.coords), null, { enableHighAccuracy: true, maximumAge: 3000 });
@@ -990,7 +1067,9 @@
         state.currentRouteDurationMin = plan.durationMin;
         state.currentRouteIsRoad = true;
         const lineColor = state.activeMode === 'rail' ? '#eab308' : state.activeMode === 'microbus' ? '#34d399' : '#3b82f6';
-        metaEl.textContent = `${plan.distanceKm.toFixed(1)} km • ~${plan.durationMin} min`;
+        const egpLabel = window.MisrUX ? window.MisrUX.t('egp') : 'EGP';
+        const fareStr = plan.fareEgp ? ` • ~${plan.fareEgp} ${egpLabel}` : '';
+        metaEl.textContent = `${plan.distanceKm.toFixed(1)} km • ~${plan.durationMin} min${fareStr}`;
         setRouteLine(plan.path, lineColor, false, []);
         stepsEl.innerHTML = plan.steps
           .map((s) => `<div class="step-card">${lang === 'ar' ? s.ar : s.en}<small>~${s.min} min</small></div>`)
@@ -1133,120 +1212,8 @@
       state.map.getSource('route-line').setData({ type: 'FeatureCollection', features: [] });
     }
     updateClutterMask();
-    refreshTransitOverlays();
     refreshPersonalPins();
     refreshUserMarker();
-  }
-
-  function refreshTransitOverlays() {
-    const map = state.map;
-    if (!map || !map.isStyleLoaded()) return;
-    const lang = window.MisrUX ? window.MisrUX.getLang() : 'en';
-
-    if (window.HarkhufRail && !map.getSource('military-zones')) {
-      map.addSource('military-zones', { type: 'geojson', data: window.HarkhufRail.buildMilitaryGeoJson() });
-      map.addLayer({
-        id: 'military-zones-fill',
-        type: 'fill',
-        source: 'military-zones',
-        paint: { 'fill-color': '#ef4444', 'fill-opacity': 0.14 },
-      }, 'route-casing');
-      map.addLayer({
-        id: 'military-zones-border',
-        type: 'line',
-        source: 'military-zones',
-        paint: { 'line-color': '#ef4444', 'line-width': 1.5, 'line-dasharray': [3, 2] },
-      }, 'route-casing');
-    }
-
-    if (!map.getSource('rail-tracks')) {
-      map.addSource('rail-tracks', {
-        type: 'geojson',
-        data: state.railGeoJson || { type: 'FeatureCollection', features: [] },
-      });
-      map.addLayer({
-        id: 'rail-tracks-line',
-        type: 'line',
-        source: 'rail-tracks',
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: {
-          'line-color': ['coalesce', ['get', 'color'], '#3b82f6'],
-          'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.8, 14, 3.5],
-          'line-opacity': 0.78,
-        },
-      }, 'route-casing');
-    } else if (state.railGeoJson) {
-      map.getSource('rail-tracks').setData(state.railGeoJson);
-    }
-
-    if (window.HarkhufRail && !map.getSource('railway-lines')) {
-      const rw = window.HarkhufRail.buildRailwayGeoJson();
-      map.addSource('railway-lines', { type: 'geojson', data: rw.lines });
-      map.addLayer({
-        id: 'railway-lines-stroke',
-        type: 'line',
-        source: 'railway-lines',
-        paint: { 'line-color': '#eab308', 'line-width': 2, 'line-dasharray': [4, 3], 'line-opacity': 0.7 },
-      }, 'route-casing');
-      map.addSource('railway-stations', { type: 'geojson', data: rw.stations });
-      map.addLayer({
-        id: 'railway-stations-dot',
-        type: 'circle',
-        source: 'railway-stations',
-        paint: { 'circle-radius': 5, 'circle-color': '#eab308', 'circle-stroke-color': '#0b0d12', 'circle-stroke-width': 1.5 },
-      });
-      map.addLayer({
-        id: 'railway-stations-label',
-        type: 'symbol',
-        source: 'railway-stations',
-        minzoom: 7,
-        layout: {
-          'text-font': ['Noto Sans Regular'],
-          'text-field': ['get', lang === 'ar' ? 'ar' : 'en'],
-          'text-size': 11,
-          'text-offset': [0, 1.1],
-          'text-anchor': 'top',
-        },
-        paint: { 'text-color': '#fde047', 'text-halo-color': '#0b0d12', 'text-halo-width': 1.5 },
-      });
-    } else if (map.getLayer('railway-stations-label')) {
-      map.setLayoutProperty('railway-stations-label', 'text-field', ['get', lang === 'ar' ? 'ar' : 'en']);
-    }
-
-    if (window.MisrTransit) {
-      const stGeo = window.MisrTransit.buildStationsGeoJson(lang);
-      if (!map.getSource('transit-stations')) {
-        map.addSource('transit-stations', { type: 'geojson', data: stGeo });
-        map.addLayer({
-          id: 'transit-stations-dot',
-          type: 'circle',
-          source: 'transit-stations',
-          minzoom: 11,
-          paint: {
-            'circle-radius': ['case', ['==', ['get', 'interchange'], true], 6.5, 4],
-            'circle-color': ['coalesce', ['get', 'color'], '#3b82f6'],
-            'circle-stroke-color': ['case', ['==', ['get', 'interchange'], true], '#ffffff', '#0b0d12'],
-            'circle-stroke-width': ['case', ['==', ['get', 'interchange'], true], 2.2, 1.2],
-          },
-        });
-        map.addLayer({
-          id: 'transit-stations-label',
-          type: 'symbol',
-          source: 'transit-stations',
-          minzoom: 12.5,
-          layout: {
-            'text-font': ['Noto Sans Regular'],
-            'text-field': ['get', 'label'],
-            'text-size': 10.5,
-            'text-offset': [0, 1.0],
-            'text-anchor': 'top',
-          },
-          paint: { 'text-color': '#f8fafc', 'text-halo-color': '#0b0d12', 'text-halo-width': 1.4 },
-        });
-      } else {
-        map.getSource('transit-stations').setData(stGeo);
-      }
-    }
   }
 
   // ---------------- Recent & Frequent Search (Zero Hardcoded Suggestions) ----------------
@@ -1591,10 +1558,49 @@
 
     document.getElementById('btn-gps-retry').onclick = () => checkGpsHealth(true);
 
+    document.getElementById('btn-recenter').onclick = () => {
+      state.followGps = true;
+      if (state.userLoc && state.map) {
+        state.map.easeTo({ center: [state.userLoc.lon, state.userLoc.lat], zoom: Math.max(state.map.getZoom(), 15), duration: 450 });
+      } else {
+        checkGpsHealth(true);
+        if (state.map) state.map.easeTo({ center: CAIRO_DEFAULT, zoom: 12, duration: 450 });
+      }
+    };
+
+    const layersPopover = document.getElementById('layers-popover');
+    document.getElementById('btn-layers').onclick = (e) => {
+      e.stopPropagation();
+      layersPopover.classList.toggle('hidden');
+    };
+    document.getElementById('chk-layer-lines').onchange = (e) => {
+      state.layers.lines = e.target.checked;
+      applyLayerVisibility();
+    };
+    document.getElementById('chk-layer-stations').onchange = (e) => {
+      state.layers.stations = e.target.checked;
+      applyLayerVisibility();
+    };
+    document.getElementById('chk-layer-military').onchange = (e) => {
+      state.layers.military = e.target.checked;
+      applyLayerVisibility();
+    };
+    document.getElementById('chk-layer-pois').onchange = (e) => {
+      state.layers.pois = e.target.checked;
+      applyLayerVisibility();
+    };
+
     document.getElementById('btn-toggle-lang').onclick = () => {
       if (!window.MisrUX) return;
       window.MisrUX.toggleLanguage();
       refreshTransitOverlays();
+      if (state.lastGpsAlertKey === 'blocked') {
+        showGpsAlert(window.MisrUX.t('locBlockedTitle'), window.MisrUX.t('locBlockedDesc'));
+      } else if (state.lastGpsAlertKey === 'perm') {
+        showGpsAlert(window.MisrUX.t('permRequiredTitle'), window.MisrUX.t('permRequiredDesc'));
+      } else if (state.lastGpsAlertKey === 'disabled') {
+        showGpsAlert(window.MisrUX.t('gpsDisabledTitle'), window.MisrUX.t('gpsDisabledDesc'));
+      }
       if (state.activeTarget) computeAndRenderRoute(true);
     };
     document.getElementById('btn-toggle-voice').onclick = () => {
@@ -1667,12 +1673,44 @@
     };
     document.getElementById('btn-save-fav').onclick = () => openSaveModal(getCurrentCoords());
 
+    document.getElementById('btn-export-places').onclick = () => {
+      const data = PersonalStore.exportData();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `misrnav_places_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    };
+
+    const importInput = document.getElementById('import-places-input');
+    document.getElementById('btn-import-places').onclick = () => importInput.click();
+    importInput.onchange = async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (PersonalStore.importData(parsed)) {
+          renderSavedSheet();
+          refreshPersonalPins();
+          if (window.MisrUX) window.MisrUX.speak(window.MisrUX.t('importSuccess'), window.MisrUX.t('importSuccess'), true);
+        }
+      } catch (_) {
+        alert(window.MisrUX ? window.MisrUX.t('importFail') : 'Invalid backup JSON file');
+      } finally {
+        importInput.value = '';
+      }
+    };
+
     // Long-tap modal actions
     document.getElementById('btn-longtap-cancel').onclick = () => document.getElementById('longtap-modal').classList.add('hidden');
     document.getElementById('btn-longtap-go').onclick = () => {
       const c = state.pendingLongTapCoords;
       document.getElementById('longtap-modal').classList.add('hidden');
-      if (c) selectTarget({ name: `${c.lat.toFixed(4)}, ${c.lon.toFixed(4)}`, lat: c.lat, lon: c.lon, cat: 'pin' });
+      if (c) selectTarget({ name: c.name || `${c.lat.toFixed(4)}, ${c.lon.toFixed(4)}`, lat: c.lat, lon: c.lon, cat: 'pin' });
     };
     document.getElementById('btn-longtap-save').onclick = () => {
       const c = state.pendingLongTapCoords;

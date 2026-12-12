@@ -185,5 +185,21 @@
         })
         .slice(0, limit);
     },
+    exportData() {
+      return readStore();
+    },
+    importData(payload) {
+      if (!payload || typeof payload !== 'object') return false;
+      const cur = readStore();
+      const next = {
+        home: payload.home && typeof payload.home.lat === 'number' ? payload.home : cur.home,
+        work: payload.work && typeof payload.work.lat === 'number' ? payload.work : cur.work,
+        favorites: Array.isArray(payload.favorites) ? payload.favorites : cur.favorites,
+        breadcrumbs: Array.isArray(payload.breadcrumbs) ? payload.breadcrumbs : cur.breadcrumbs,
+        recents: Array.isArray(payload.recents) ? payload.recents : cur.recents,
+      };
+      writeStore(next);
+      return true;
+    },
   };
 })(window);

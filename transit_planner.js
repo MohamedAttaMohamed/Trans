@@ -330,6 +330,8 @@
 
     const pathCoords = [[origin.lon, origin.lat]];
     let transitMin = 0;
+    let fareEgp = 0;
+    let metroStops = 0;
     const steps = [];
 
     const walk1Min = Math.max(1, Math.round((startSt.distKm / 4.5) * 60));
@@ -346,6 +348,15 @@
       const stops = Math.max(1, leg.stationIds.length - 1);
       const legMin = Math.round((line.headwayMin / 2) + stops * line.minPerStop);
       transitMin += legMin;
+      if (leg.lineId.startsWith('line')) {
+        metroStops += stops;
+      } else if (leg.lineId === 'lrt') {
+        fareEgp += stops <= 3 ? 10 : stops <= 6 ? 15 : 20;
+      } else if (leg.lineId === 'mono') {
+        fareEgp += stops <= 5 ? 15 : 25;
+      } else if (leg.lineId === 'brt') {
+        fareEgp += stops <= 4 ? 10 : 15;
+      }
       for (const sid of leg.stationIds) {
         const c = stationCoords.get(sid);
         if (c) pathCoords.push([c.lon, c.lat]);
@@ -361,6 +372,10 @@
       });
     }
 
+    if (metroStops > 0) {
+      fareEgp += metroStops <= 9 ? 8 : metroStops <= 16 ? 10 : metroStops <= 23 ? 15 : 20;
+    }
+
     const walk2Min = Math.max(1, Math.round((endSt.distKm / 4.5) * 60));
     transitMin += walk2Min;
     steps.push({
@@ -372,7 +387,7 @@
 
     pathCoords.push([target.lon, target.lat]);
     const totalKm = haversineKm(origin.lat, origin.lon, target.lat, target.lon);
-    return { mode: 'transit', durationMin: transitMin, distanceKm: totalKm, path: pathCoords, steps, lang };
+    return { mode: 'transit', durationMin: transitMin, distanceKm: totalKm, fareEgp, path: pathCoords, steps, lang };
   }
 
   // Egyptian Railways (Sekka) Inter-City Graph
@@ -434,12 +449,13 @@
     path.push([target.lon, target.lat]);
 
     const railMin = Math.max(15, Math.round((railKm / 85) * 60));
+    const fareEgp = Math.max(15, Math.round((railKm * 0.35) / 5) * 5);
     const steps = [
       { type: 'walk', en: `Reach ${s1.en} Railway Station (${s1.distKm.toFixed(1)} km)`, ar: `توجه إلى محطة قطار ${s1.ar} (${s1.distKm.toFixed(1)} كم)`, min: Math.round(s1.distKm * 3) },
       { type: 'rail', color: '#eab308', en: `Egyptian Railways (Sekka): ${s1.en} → ${s2.en} (${found.length - 1} stops, ${Math.round(railKm)} km)`, ar: `سكك حديد مصر: ${s1.ar} ← ${s2.ar} (${found.length - 1} محطات، ${Math.round(railKm)} كم)`, min: railMin },
       { type: 'walk', en: `From ${s2.en} to destination (${s2.distKm.toFixed(1)} km)`, ar: `من محطة ${s2.ar} إلى الوجهة (${s2.distKm.toFixed(1)} كم)`, min: Math.round(s2.distKm * 3) },
     ];
-    return { mode: 'rail', durationMin: railMin, distanceKm: railKm, path, steps, lang };
+    return { mode: 'rail', durationMin: railMin, distanceKm: railKm, fareEgp, path, steps, lang };
   }
 
   // Microbus Safe-Zone Heuristic: Walk to corridor hub -> ride -> walk
@@ -473,10 +489,12 @@
       { type: 'walk', en: `Walk ${h2.distKm.toFixed(1)} km to destination`, ar: `امشِ ${h2.distKm.toFixed(1)} كم إلى الوجهة`, min: walk2Min },
     ];
 
+    const fareEgp = rideKm <= 5 ? 7 : rideKm <= 12 ? 10 : 15;
     return {
       mode: 'microbus',
       durationMin: walk1Min + rideMin + walk2Min,
       distanceKm: h1.distKm + rideKm + h2.distKm,
+      fareEgp,
       path,
       steps,
       lang,
@@ -489,6 +507,8 @@
       const lids = [...(stationLines.get(id) || [])];
       const primaryLine = linesById.get(lids[0]);
       const names = STATIONS[id] || { en: id, ar: id };
+      const lineNamesEn = lids.map((lid) => linesById.get(lid)?.en || lid).join(' • ');
+      const lineNamesAr = lids.map((lid) => linesById.get(lid)?.ar || lid).join(' • ');
       features.push({
         type: 'Feature',
         properties: {
@@ -496,6 +516,8 @@
           label: lang === 'ar' ? names.ar : names.en,
           en: names.en,
           ar: names.ar,
+          linesEn: lineNamesEn,
+          linesAr: lineNamesAr,
           interchange: lids.length > 1,
           color: primaryLine ? primaryLine.color : '#e6dcc3',
         },

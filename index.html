@@ -86,10 +86,33 @@
 
       <!-- Minimal Bottom-Right Saved Places / Utility Buttons -->
       <div class="fab-stack">
+        <button id="btn-recenter" class="fab fab-mini" title="Center on My Location" aria-label="Center on My Location">⌖</button>
+        <button id="btn-layers" class="fab fab-mini" title="Map Layers" aria-label="Map Layers">🗺</button>
         <button id="btn-toggle-lang" class="fab fab-mini" title="Switch Language (EN/AR)" aria-label="Switch Language">ع</button>
         <button id="btn-toggle-voice" class="fab fab-mini active" title="Voice Guidance" aria-label="Voice Guidance">🔊</button>
         <button id="btn-toggle-contrast" class="fab fab-mini" title="High Contrast Mode" aria-label="High Contrast Mode">◐</button>
         <button id="btn-menu" class="fab" title="Saved Places &amp; Breadcrumbs" aria-label="Saved Places">★</button>
+      </div>
+
+      <!-- Map Layers Filter Popover -->
+      <div id="layers-popover" class="layers-popover hidden" role="dialog" aria-label="Map Layers">
+        <div id="layers-title" class="layers-title">Map Layers</div>
+        <label class="layer-toggle">
+          <input type="checkbox" id="chk-layer-lines" checked />
+          <span id="lbl-layer-lines">Metro &amp; Rail Lines</span>
+        </label>
+        <label class="layer-toggle">
+          <input type="checkbox" id="chk-layer-stations" checked />
+          <span id="lbl-layer-stations">Transit &amp; Rail Stations</span>
+        </label>
+        <label class="layer-toggle">
+          <input type="checkbox" id="chk-layer-military" checked />
+          <span id="lbl-layer-military">Military / Restricted Zones</span>
+        </label>
+        <label class="layer-toggle">
+          <input type="checkbox" id="chk-layer-pois" checked />
+          <span id="lbl-layer-pois">Places &amp; POIs</span>
+        </label>
       </div>
 
       <!-- Saved Places / Breadcrumbs Sheet -->
@@ -107,6 +130,9 @@
           <button id="btn-save-work" class="chip-btn">◈ Set Work/Uni Here</button>
           <button id="btn-save-fav" class="chip-btn chip-accent">+ Save Spot</button>
           <button id="btn-drop-crumb" class="chip-btn">● Drop Breadcrumb</button>
+          <button id="btn-export-places" class="chip-btn">↓ Export JSON</button>
+          <button id="btn-import-places" class="chip-btn">↑ Import JSON</button>
+          <input id="import-places-input" type="file" accept="application/json,.json" class="hidden" />
         </div>
         <div id="saved-list" class="saved-list"></div>
       </section>
