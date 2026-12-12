@@ -111,6 +111,8 @@ python3 -m http.server 8080
 
 Then open [http://localhost:8080/](http://localhost:8080/) in your browser.
 
+For the full offline/PWA experience, serve over localhost or HTTPS. Add MisrNav to the home screen from a supported browser; the app shell and bundled map assets are cached for offline use.
+
 
 ---
 

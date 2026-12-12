@@ -7,6 +7,10 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
     <meta name="theme-color" content="#0B0D12" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="icons/misrnav.svg" type="image/svg+xml" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Harkhuf</title>
     <link rel="stylesheet" href="lib/maplibre-gl.css?v=9" />
@@ -14,6 +18,17 @@
   </head>
   <body>
     <div id="app">
+      <div id="offline-banner" class="offline-banner hidden" role="status" aria-live="polite">
+        Offline mode - saved map and route data remain available
+      </div>
+      <div id="install-banner" class="install-banner hidden" role="dialog" aria-label="Install MisrNav">
+        <div>
+          <strong>Install MisrNav</strong>
+          <span>Map, routes, and tools on this device</span>
+        </div>
+        <button id="btn-install-app" type="button">Install</button>
+        <button id="btn-dismiss-install" class="install-dismiss" type="button" aria-label="Dismiss">x</button>
+      </div>
       <div id="map"></div>
 
       <!-- Top Bar (Search Mode vs Active Tracking Mode) -->
@@ -156,7 +171,7 @@
           <button class="mode-tab" data-mode="microbus">Microbus</button>
           <button class="mode-tab" data-mode="rail">Rail</button>
         </div>
-        <div id="route-steps" class="route-steps"></div>
+        <div id="route-steps" class="route-steps" role="list" aria-label="Route steps"></div>
         <button id="btn-start-tracking" class="start-btn">Start</button>
       </section>
 

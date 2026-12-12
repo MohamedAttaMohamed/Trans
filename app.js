@@ -983,7 +983,19 @@
         },
         { enableHighAccuracy: true, timeout: 8000 }
       );
-      navigator.geolocation.watchPosition((pos) => onGpsFix(pos.coords), null, { enableHighAccuracy: true, maximumAge: 3000 });
+      navigator.geolocation.watchPosition(
+        (pos) => onGpsFix(pos.coords),
+        (error) => {
+          state.lastGpsAlertKey = error.code === 1 ? 'blocked' : 'disabled';
+          showGpsAlert(
+            error.code === 1 ? (window.MisrUX ? window.MisrUX.t('locBlockedTitle') : 'Location Blocked') : 'GPS Unavailable',
+            error.code === 1
+              ? (window.MisrUX ? window.MisrUX.t('locBlockedDesc') : 'Allow location access for live compass tracking.')
+              : 'Move outdoors or enable Location Services, then tap Enable.'
+          );
+        },
+        { enableHighAccuracy: true, maximumAge: 3000, timeout: 12000 }
+      );
     }
   }
 
@@ -1072,7 +1084,7 @@
         metaEl.textContent = `${plan.distanceKm.toFixed(1)} km • ~${plan.durationMin} min${fareStr}`;
         setRouteLine(plan.path, lineColor, false, []);
         stepsEl.innerHTML = plan.steps
-          .map((s) => `<div class="step-card">${lang === 'ar' ? s.ar : s.en}<small>~${s.min} min</small></div>`)
+          .map((s) => `<div class="step-card" role="listitem">${lang === 'ar' ? s.ar : s.en}<small>~${s.min} min</small></div>`)
           .join('');
         const milHit = window.HarkhufRail && window.HarkhufRail.routeCrossesRestricted(plan.path);
         if (milHit) {
@@ -1341,6 +1353,38 @@
     document.getElementById('manage-modal').classList.remove('hidden');
   }
 
+  function initAppCapabilities() {
+    const offlineBanner = document.getElementById('offline-banner');
+    const installBanner = document.getElementById('install-banner');
+    let deferredInstallPrompt = null;
+
+    const updateConnectionStatus = () => offlineBanner.classList.toggle('hidden', navigator.onLine);
+    window.addEventListener('online', updateConnectionStatus);
+    window.addEventListener('offline', updateConnectionStatus);
+    updateConnectionStatus();
+
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      installBanner.classList.remove('hidden');
+    });
+
+    document.getElementById('btn-install-app').onclick = async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      installBanner.classList.add('hidden');
+    };
+    document.getElementById('btn-dismiss-install').onclick = () => installBanner.classList.add('hidden');
+
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('./sw.js').catch((error) => {
+        console.warn('[PWA] Service worker registration failed:', error);
+      });
+    }
+  }
+
   // ---------------- Offline WASM Glyphs Protocol ----------------
   let _glyphsCache = null;
   async function loadGlyphRange(rangeStr) {
@@ -1364,6 +1408,7 @@
   // ---------------- Boot ----------------
   async function boot() {
     lockDarkSystemBars();
+    initAppCapabilities();
     registerOfflineRTL();
     if (!window.DeviceOrientationEvent || typeof window.DeviceOrientationEvent.requestPermission !== 'function') {
       attachHeadingListeners();
@@ -1393,6 +1438,12 @@
     state.map.on('load', () => {
       ensureOverlayLayers();
       ensureRouterLoaded();
+    });
+    state.map.on('error', (event) => {
+      const message = event && event.error ? event.error.message : 'Map resources could not be loaded.';
+      console.warn('[Map]', message);
+      showGpsAlert('Map Loading Issue', 'Keep MisrNav open while offline resources load. Reload if the map remains blank.');
+      window.setTimeout(hideGpsAlert, 6000);
     });
 
     state.map.on('dragstart', () => {

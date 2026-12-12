@@ -106,6 +106,69 @@ body,
   display: none !important;
 }
 
+.offline-banner,
+.install-banner {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  z-index: 80;
+  border: 1px solid var(--border);
+  background: rgba(17, 21, 30, 0.96);
+  color: var(--text);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.offline-banner {
+  top: calc(env(safe-area-inset-top, 10px) + 10px);
+  padding: 9px 12px;
+  text-align: center;
+  font-size: 12px;
+  color: #fca5a5;
+}
+
+.install-banner {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+}
+
+.install-banner div {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.install-banner strong {
+  font-size: 13px;
+}
+
+.install-banner span {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.install-banner button {
+  min-height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--crimson);
+  color: #fff;
+  font-weight: 700;
+  padding: 0 12px;
+}
+
+.install-banner .install-dismiss {
+  width: 40px;
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
 /* Top Search & Active Tracking Cockpit */
 .top-bar {
   position: absolute;
