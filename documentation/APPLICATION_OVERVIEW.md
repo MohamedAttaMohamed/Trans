@@ -142,3 +142,29 @@ Every place worth remembering—an unmarked shortcut, a favorite street garden, 
 2. **100% Offline Routing:** A* runs without external routing APIs over the compact arterial graph; it is not complete street-level or turn-by-turn navigation.
 3. **100% Offline Arabic Shaping:** Connected right-to-left Arabic labels render natively in WebGL via bundled RTL plugin and Presentation Forms-B glyphs.
 4. **100% Local Privacy:** Favorites, Home/Work anchors, breadcrumbs, and search history never leave the device (`localStorage`).
+
+
+---
+
+## MisrNav Multi-Modal & Offline Utility Suite
+
+### 1. Multi-Modal Transit & Egyptian Railways (`transit_planner.js` & `rail_overlay.js`)
+- **Metro Lines 1, 2, 3 & LRT / Monorail East / BRT**: Bilingual English/Arabic station names, official line colors, interchange highlighting, and schedule-aware multi-leg journey planning.
+- **Egyptian Railways (Sekka)**: 18 inter-city railway stations across Delta, Canal Cities, Suez, and Upper Egypt (Cairo ↔ Alexandria ↔ Luxor ↔ Aswan).
+- **Egyptian Fare Estimator (EGP)**: Estimates ticket pricing in `EGP` for Metro station tiers (8 / 10 / 15 / 20 EGP), LRT, Monorail, BRT, Microbus corridors, and inter-city trains.
+- **Military & Restricted Zones (Tariqi)**: Polygon overlays with automatic proximity warnings when routes cross restricted areas.
+
+### 2. Offline Utilities & Safety Tools (`misr_tools.js`)
+- **Schematic Metro SVG Map**: Tube-style interactive diagram with tap-to-route interchange stations.
+- **Emergency SOS Generator (`🚨`)**: Builds a bilingual Arabic/English SOS message containing live GPS coordinates, accuracy, Google Maps pin link, and nearest hospital/police station from `egypt_poi.json`, plus one-tap SMS and `122` / `123` call links.
+- **Microbus Explorer & Passenger Audio Callouts**: Popular Cairo corridors and Arabic TTS callout buttons (*"على جنب يا أسطى"*, *"نازل المحطة الجاية"*).
+- **Multi-Modal Cost & Fuel Calculator**: Compares Public Transit vs. Microbus vs. Private Car Fuel (92-octane EGP) vs. Ride-Hailing estimates.
+- **Offline Qibla & Prayer Times**: Astronomical solar calculation (Egyptian General Authority of Survey method) and live Qibla compass bearing.
+- **Transit Timetables**: Live open/closed status and first/last train hours for Metro, LRT, and Railways.
+
+### 3. Accessibility, Layer Controls & Backup (`ux_features.js` & `personal_store.js`)
+- **Bilingual RTL Toggle (`ع` / `EN`)**: Switches UI direction (`dir="rtl"`), labels, map station names, and GPS alert banners.
+- **Voice Guidance & Haptics (`🔊`)**: Web Speech TTS turn/arrival announcements and vibration feedback.
+- **High-Contrast Mode (`◐`)**: WCAG AA high-contrast theme.
+- **Map Layer Filter (`🗺`)**: Toggle visibility for Lines, Stations, Military Zones, and POIs.
+- **Offline JSON Backup & Restore**: Export and import saved places and breadcrumbs locally.

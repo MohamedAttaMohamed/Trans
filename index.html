@@ -86,6 +86,8 @@
 
       <!-- Minimal Bottom-Right Saved Places / Utility Buttons -->
       <div class="fab-stack">
+        <button id="btn-sos" class="fab fab-mini fab-sos" title="Emergency SOS" aria-label="Emergency SOS">🚨</button>
+        <button id="btn-tools" class="fab fab-mini" title="Transit Tools &amp; Utilities" aria-label="Transit Tools">⚡</button>
         <button id="btn-recenter" class="fab fab-mini" title="Center on My Location" aria-label="Center on My Location">⌖</button>
         <button id="btn-layers" class="fab fab-mini" title="Map Layers" aria-label="Map Layers">🗺</button>
         <button id="btn-toggle-lang" class="fab fab-mini" title="Switch Language (EN/AR)" aria-label="Switch Language">ع</button>
@@ -206,6 +208,42 @@
           <button id="btn-manage-close" class="chip-btn full-btn">Close</button>
         </div>
       </div>
+
+      <!-- Transit Tools & Utilities Sheet -->
+      <section id="tools-sheet" class="sheet hidden" aria-label="Transit Tools">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div>
+            <h2 class="sheet-title" id="tools-sheet-title">Transit Tools &amp; Utilities</h2>
+          </div>
+          <button id="btn-close-tools" class="icon-btn" aria-label="Close">✕</button>
+        </div>
+        <div class="tools-tabs" role="tablist">
+          <button class="tool-tab active" data-tool="metro" id="tool-tab-metro">Metro Map</button>
+          <button class="tool-tab" data-tool="microbus" id="tool-tab-microbus">Microbus</button>
+          <button class="tool-tab" data-tool="cost" id="tool-tab-cost">Cost &amp; Fuel</button>
+          <button class="tool-tab" data-tool="qibla" id="tool-tab-qibla">Qibla &amp; Prayers</button>
+          <button class="tool-tab" data-tool="timetable" id="tool-tab-timetable">Timetable</button>
+        </div>
+        <div id="tools-content" class="tools-content"></div>
+      </section>
+
+      <!-- Emergency SOS Modal -->
+      <div id="sos-modal" class="modal hidden" role="dialog" aria-modal="true">
+        <div class="modal-card">
+          <h3 id="sos-sheet-title" style="color: #ef4444;">🚨 Emergency SOS</h3>
+          <pre id="sos-preview-text" class="sos-preview"></pre>
+          <div class="modal-actions two-actions">
+            <button id="btn-copy-sos" class="chip-btn chip-accent">Copy SOS</button>
+            <a id="btn-sms-sos" href="#" class="chip-btn" style="text-align:center;text-decoration:none;">Send SMS</a>
+          </div>
+          <div class="modal-actions two-actions" style="margin-top:8px;">
+            <a id="btn-call-police" href="tel:122" class="chip-btn danger-btn" style="text-align:center;text-decoration:none;">Police (122)</a>
+            <a id="btn-call-ambulance" href="tel:123" class="chip-btn danger-btn" style="text-align:center;text-decoration:none;">Ambulance (123)</a>
+          </div>
+          <button id="btn-close-sos" class="chip-btn full-btn" style="margin-top:8px;">Close</button>
+        </div>
+      </div>
     </div>
 
     <script src="lib/pmtiles.js?v=9"></script>
@@ -217,6 +255,7 @@
     <script src="rail_overlay.js?v=9"></script>
     <script src="transit_planner.js?v=9"></script>
     <script src="ux_features.js?v=9"></script>
+    <script src="misr_tools.js?v=9"></script>
     <script src="app.js?v=9"></script>
   </body>
 </html>

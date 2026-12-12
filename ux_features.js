@@ -55,6 +55,36 @@
       layerPois: 'Places & POIs',
       interchange: 'Interchange Station',
       militaryNotice: 'Restricted area — entry or photography prohibited',
+      sosTitle: 'Emergency SOS',
+      sosBtn: '🚨 SOS',
+      toolsBtn: '⚡ Tools',
+      toolsTitle: 'Transit Tools & Utilities',
+      tabMetroMap: 'Metro Map',
+      tabMicrobus: 'Microbus Helper',
+      tabCost: 'Cost & Fuel',
+      tabQibla: 'Qibla & Prayers',
+      tabTimetable: 'Timetable',
+      copySos: 'Copy SOS Message',
+      smsSos: 'Send SMS',
+      callPolice: 'Call Police (122)',
+      callAmbulance: 'Call Ambulance (123)',
+      calloutTitle: 'Passenger Audio Callouts',
+      corridorsTitle: 'Major Corridor Guide',
+      costEstimate: 'Trip Cost Comparison',
+      fuelDrive: 'Car Fuel (92-Octane)',
+      rideHailing: 'Uber / Careem Estimate',
+      transitCost: 'Public Transit / Metro',
+      savingsLabel: 'Estimated Savings with Transit',
+      qiblaDirection: 'Qibla Bearing',
+      prayerTimes: 'Egyptian Prayer Times (Offline)',
+      fajr: 'Fajr',
+      dhuhr: 'Dhuhr',
+      asr: 'Asr',
+      maghrib: 'Maghrib',
+      isha: 'Isha',
+      metroOpen: 'Service Running',
+      metroClosed: 'Service Closed',
+      lastTrain: 'Last train leaves around',
     },
     ar: {
       searchPlaceholder: 'إلى أين؟ / الصق رابط خرائط جوجل',
@@ -107,6 +137,36 @@
       layerPois: 'الأماكن والمعالم',
       interchange: 'محطة تبادلية',
       militaryNotice: 'منطقة محظورة — ممنوع الدخول أو التصوير',
+      sosTitle: 'طوارئ SOS وطلب النجدة',
+      sosBtn: '🚨 استغاثة',
+      toolsBtn: '⚡ أدوات',
+      toolsTitle: 'أدوات التنقل والمرافق',
+      tabMetroMap: 'خريطة المترو',
+      tabMicrobus: 'الميكروباص',
+      tabCost: 'التكلفة والوقود',
+      tabQibla: 'القبلة ومواقيت الصلاة',
+      tabTimetable: 'مواعيد القطار',
+      copySos: 'نسخ رسالة الاستغاثة',
+      smsSos: 'إرسال رسالة SMS',
+      callPolice: 'شرطة النجدة (122)',
+      callAmbulance: 'الإسعاف (123)',
+      calloutTitle: 'نادي على المحطة (تسجيلات صوتية)',
+      corridorsTitle: 'أشهر خطوط ومواقف الميكروباص',
+      costEstimate: 'مقارنة تكلفة الرحلة',
+      fuelDrive: 'بنزين سيارة خاصة (92)',
+      rideHailing: 'أوبر / كريم تقريبي',
+      transitCost: 'المترو والمواصلات العامة',
+      savingsLabel: 'الوفر باستخدام المواصلات العامة',
+      qiblaDirection: 'اتجاه القبلة',
+      prayerTimes: 'مواقيت الصلاة بمصر (بدون إنترنت)',
+      fajr: 'الفجر',
+      dhuhr: 'الظهر',
+      asr: 'العصر',
+      maghrib: 'المغرب',
+      isha: 'العشاء',
+      metroOpen: 'الخدمة تعمل الآن',
+      metroClosed: 'الخدمة متوقفة حالياً',
+      lastTrain: 'آخر قطار يتحرك حوالي',
     },
   };
 
@@ -146,6 +206,16 @@
     setText('lbl-layer-stations', 'layerStations');
     setText('lbl-layer-military', 'layerMilitary');
     setText('lbl-layer-pois', 'layerPois');
+    setText('tools-sheet-title', 'toolsTitle');
+    setText('sos-sheet-title', 'sosTitle');
+    setText('btn-copy-sos', 'copySos');
+    setText('btn-call-police', 'callPolice');
+    setText('btn-call-ambulance', 'callAmbulance');
+    setText('tool-tab-metro', 'tabMetroMap');
+    setText('tool-tab-microbus', 'tabMicrobus');
+    setText('tool-tab-cost', 'tabCost');
+    setText('tool-tab-qibla', 'tabQibla');
+    setText('tool-tab-timetable', 'tabTimetable');
     setText('longtap-title', 'selectedLocation');
     setText('btn-longtap-save', 'saveBreadcrumb');
     setText('btn-longtap-go', 'goTo');

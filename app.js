@@ -1763,6 +1763,134 @@
       document.getElementById('manage-modal').classList.add('hidden');
       if (item) selectTarget({ name: item.name, lat: item.lat, lon: item.lon, cat: 'saved' });
     };
+
+    // ---------------- Emergency SOS Modal ----------------
+    document.getElementById('btn-sos').onclick = () => {
+      if (!window.MisrTools) return;
+      const c = getCurrentCoords();
+      const loc = state.userLoc || { lat: c.lat, lon: c.lon, accuracy: 25 };
+      const sos = window.MisrTools.generateSosPayload(loc, state.pois);
+      const lang = window.MisrUX ? window.MisrUX.getLang() : 'en';
+      const txt = lang === 'ar' ? sos.textAr : sos.textEn;
+
+      document.getElementById('sos-preview-text').textContent = txt;
+      document.getElementById('btn-sms-sos').href = `sms:?body=${encodeURIComponent(txt)}`;
+      document.getElementById('btn-copy-sos').onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(txt);
+          if (window.MisrUX) window.MisrUX.vibrate([50]);
+        } catch (_) {}
+      };
+      document.getElementById('sos-modal').classList.remove('hidden');
+    };
+    document.getElementById('btn-close-sos').onclick = () => document.getElementById('sos-modal').classList.add('hidden');
+
+    // ---------------- Transit Tools & Utilities Sheet ----------------
+    let activeToolTab = 'metro';
+    const renderToolsTab = (tabName) => {
+      activeToolTab = tabName;
+      if (!window.MisrTools) return;
+      const lang = window.MisrUX ? window.MisrUX.getLang() : 'en';
+      const t = window.MisrUX ? window.MisrUX.t : (k) => k;
+      const box = document.getElementById('tools-content');
+      document.querySelectorAll('.tool-tab').forEach((b) => b.classList.toggle('active', b.dataset.tool === tabName));
+
+      if (tabName === 'metro') {
+        box.innerHTML = `<div class="schematic-container">${window.MisrTools.getSchematicMetroSvg()}</div>
+          <div class="tool-card" style="font-size:12px;color:#94a3b8;">${lang === 'ar' ? 'اضغط على أي محطة في المخطط للانتقال أو التوجيه إليها مباشرة.' : 'Tap any interchange station on the diagram to route directly to it.'}</div>`;
+        box.querySelectorAll('.metro-node').forEach((node) => {
+          node.onclick = () => {
+            const sid = node.getAttribute('data-id');
+            if (!sid || !window.MisrTransit) return;
+            const st = window.MisrTransit.STATIONS[sid];
+            const foundPoi = state.pois.find((p) => (p.n || '').toLowerCase().includes((st?.en || sid).toLowerCase()));
+            const targetLat = foundPoi ? foundPoi.la : 30.0444;
+            const targetLon = foundPoi ? foundPoi.lo : 31.2357;
+            document.getElementById('tools-sheet').classList.add('hidden');
+            selectTarget({ name: lang === 'ar' ? (st?.ar || sid) : (st?.en || sid), lat: targetLat, lon: targetLon, cat: 'transit' });
+          };
+        });
+      } else if (tabName === 'microbus') {
+        const phrasesHtml = window.MisrTools.MICROBUS_PHRASES.map((p, idx) =>
+          `<button class="phrase-btn" data-pidx="${idx}">
+            <div><strong>${p.ar}</strong><br><small style="color:#94a3b8;">${p.en}</small></div>
+            <span>🔊</span>
+          </button>`
+        ).join('');
+        const corrHtml = window.MisrTools.POPULAR_CORRIDORS.map((c) =>
+          `<div class="tool-card-row" style="font-size:12px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+            <span>${lang === 'ar' ? `${c.fromAr} ↔ ${c.toAr}` : `${c.fromEn} ↔ ${c.toEn}`}</span>
+            <strong style="color:#34d399;">${c.fare}</strong>
+          </div>`
+        ).join('');
+        box.innerHTML = `
+          <div class="tool-card"><strong>${t('calloutTitle')}</strong>${phrasesHtml}</div>
+          <div class="tool-card"><strong>${t('corridorsTitle')}</strong>${corrHtml}</div>`;
+        box.querySelectorAll('.phrase-btn').forEach((btn) => {
+          btn.onclick = () => window.MisrTools.speakPhrase(window.MisrTools.MICROBUS_PHRASES[Number(btn.dataset.pidx)]);
+        });
+      } else if (tabName === 'cost') {
+        const distKm = state.currentRouteDistanceM > 0 ? state.currentRouteDistanceM / 1000 : 12;
+        const costs = window.MisrTools.calculateMultiModalCost(distKm);
+        const egp = t('egp');
+        box.innerHTML = `
+          <div class="tool-card">
+            <strong>${t('costEstimate')} (${distKm.toFixed(1)} km)</strong>
+            <div class="tool-card-row"><span>🚇 ${t('transitCost')}</span><strong>~${costs.transitFareEgp} ${egp}</strong></div>
+            <div class="tool-card-row"><span>🚐 Microbus</span><strong>~${costs.microbusFare} ${egp}</strong></div>
+            <div class="tool-card-row"><span>⛽ ${t('fuelDrive')} (${costs.litersFuel} L)</span><strong>~${costs.fuelCost92} ${egp}</strong></div>
+            <div class="tool-card-row"><span>🚕 ${t('rideHailing')}</span><strong>~${costs.rideHailingEst} ${egp}</strong></div>
+            <div class="tool-card-row" style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.1);color:#34d399;">
+              <span>💰 ${t('savingsLabel')}</span><strong>${costs.savingsVsRideHailing} ${egp}</strong>
+            </div>
+          </div>`;
+      } else if (tabName === 'qibla') {
+        const c = getCurrentCoords();
+        const pt = window.MisrTools.calculatePrayerTimes(c.lat, c.lon);
+        const relAngle = state.deviceHeading !== null ? (pt.qiblaBearing - state.deviceHeading + 360) % 360 : pt.qiblaBearing;
+        box.innerHTML = `
+          <div class="tool-card" style="text-align:center;">
+            <strong>${t('qiblaDirection')}: ${pt.qiblaBearing}° SE</strong>
+            <div class="qibla-compass"><span class="qibla-arrow" style="transform:rotate(${relAngle}deg);">▲</span></div>
+            <small style="color:#94a3b8;">${lang === 'ar' ? 'الاتجاه الجغرافي لمكة المكرمة من موقعك الحالي' : 'True bearing toward Makkah from your coordinates'}</small>
+          </div>
+          <div class="tool-card">
+            <strong>${t('prayerTimes')}</strong>
+            <div class="prayer-grid">
+              <div class="prayer-item"><div class="p-name">${t('fajr')}</div><div class="p-time">${pt.fajr}</div></div>
+              <div class="prayer-item"><div class="p-name">${t('dhuhr')}</div><div class="p-time">${pt.dhuhr}</div></div>
+              <div class="prayer-item"><div class="p-name">${t('asr')}</div><div class="p-time">${pt.asr}</div></div>
+              <div class="prayer-item"><div class="p-name">${t('maghrib')}</div><div class="p-time">${pt.maghrib}</div></div>
+              <div class="prayer-item"><div class="p-name">${t('isha')}</div><div class="p-time">${pt.isha}</div></div>
+            </div>
+          </div>`;
+      } else if (tabName === 'timetable') {
+        const statuses = ['metro', 'lrt', 'rail'].map((m) => window.MisrTools.getTransitStatus(m));
+        box.innerHTML = statuses.map((s) => `
+          <div class="tool-card">
+            <div class="tool-card-row">
+              <strong>${lang === 'ar' ? s.nameAr : s.nameEn}</strong>
+              <span style="color:${s.isOpen ? '#34d399' : '#ef4444'};font-weight:700;">
+                ${s.isOpen ? `🟢 ${t('metroOpen')}` : `🔴 ${t('metroClosed')}`}
+              </span>
+            </div>
+            <small style="color:#94a3b8;">
+              ${lang === 'ar' ? `أول قطار: ${s.formattedOpen} • آخر قطار: ${s.formattedClose}` : `First train: ${s.formattedOpen} • Last train: ${s.formattedClose}`}
+            </small>
+          </div>`).join('');
+      }
+    };
+
+    document.getElementById('btn-tools').onclick = () => {
+      document.getElementById('route-sheet').classList.add('hidden');
+      document.getElementById('places-sheet').classList.add('hidden');
+      renderToolsTab(activeToolTab);
+      document.getElementById('tools-sheet').classList.remove('hidden');
+    };
+    document.getElementById('btn-close-tools').onclick = () => document.getElementById('tools-sheet').classList.add('hidden');
+    document.querySelectorAll('.tool-tab').forEach((tab) => {
+      tab.onclick = () => renderToolsTab(tab.dataset.tool);
+    });
   }
 
   boot();

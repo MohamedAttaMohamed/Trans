@@ -122,3 +122,26 @@ Verified directly against `GenomLocationModule.java` and `test_page/cards/35_loc
 - **Location Marker:** A DOM-backed MapLibre marker is created once map style and GPS are available, preventing empty GeoJSON sources or style timing from hiding the position. The first GPS fix recenters the map.
 - **Drive Heading:** The location dot becomes a rotating arrow. Browser device orientation is used when available; GPS course is used as a fallback while moving. Sensor support depends on the Android WebView/device.
 - **Walk Safe-Zones:** During active Walk navigation, renders emerald `safe-zones-ring` circles around arterial hubs/gates from `harkhuf_intel.json`; nearby-zone status is shown in the compact progress line. The source is cleared on stop/cancel, including while the map style is temporarily busy.
+
+
+---
+
+## MisrNav Extension Architecture
+
+### Module Breakdown
+- **`rail_overlay.js` (`window.HarkhufRail`)**:
+  - Parses `data/rail_tracks.json` (`[lat, lon]` → GeoJSON `[lon, lat]`).
+  - Provides static GeoJSON builders for Ring Road BRT stations, 18 Egyptian Railways (Sekka) stations & corridors, and 5 Tariqi Military/Restricted zone polygons with point-in-polygon route intersection checks (`routeCrossesRestricted`).
+- **`transit_planner.js` (`window.MisrTransit`)**:
+  - Builds an in-memory multi-line transit graph (Metro 1/2/3, LRT, Monorail East, BRT) and runs transfer-penalized shortest-path search (`findTransitRoute`).
+  - Implements `planTransit`, `planRailway` (BFS over Sekka corridors), and `planMicrobus` (safe-zone hub heuristic + A* road segment) with EGP fare calculation (`fareEgp`).
+- **`ux_features.js` (`window.MisrUX`)**:
+  - Manages `localStorage` persistence for language (`en`/`ar`), voice TTS (`speechSynthesis`), and high-contrast mode (`body.high-contrast`), plus `navigator.vibrate` haptics.
+- **`misr_tools.js` (`window.MisrTools`)**:
+  - **Timetables (`getTransitStatus`)**: Evaluates local wall-clock time against Egyptian Metro/LRT/ENR operating windows.
+  - **Cost Engine (`calculateMultiModalCost`)**: Computes fuel consumption (8.5 L/100 km at 92-octane EGP) and ride-hailing estimates vs. public transit fares.
+  - **Solar & Qibla (`calculatePrayerTimes`, `calculateQiblaBearing`)**: Uses solar declination, equation of time, and Egyptian General Authority of Survey angles (-19.5° Fajr, -17.5° Isha) with zero network requests.
+  - **SOS (`generateSosPayload`)**: Scans `state.pois` for nearest `hospital` and `police` entries via haversine distance.
+  - **Schematic Diagram (`getSchematicMetroSvg`)**: Pure inline SVG with `data-id` station bindings for tap-to-route.
+- **`personal_store.js` (`window.PersonalStore`)**:
+  - Extended with `exportData()` and `importData(payload)` for offline JSON backup and restore.
