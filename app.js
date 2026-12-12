@@ -962,7 +962,7 @@
         }
       }
     } catch {
-      showGpsAlert('GPS Unavailable', 'Enable Location Services and tap Enable.');
+      showGpsAlert('Location Unavailable', 'Location Services are unavailable here. Search and routing still work.');
     }
   }
 
@@ -973,26 +973,48 @@
       setInterval(() => checkGpsHealth(false), 3000);
     } else if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
-        (pos) => onGpsFix(pos.coords),
-        () => {
-          state.lastGpsAlertKey = 'blocked';
-          showGpsAlert(
-            window.MisrUX ? window.MisrUX.t('locBlockedTitle') : 'Location Blocked',
-            window.MisrUX ? window.MisrUX.t('locBlockedDesc') : 'Allow location access for live compass tracking.'
-          );
+        (pos) => {
+          state.lastGpsAlertKey = null;
+          hideGpsAlert();
+          onGpsFix(pos.coords);
+        },
+        (error) => {
+          if (error.code === 1) {
+            state.lastGpsAlertKey = 'blocked';
+            showGpsAlert(
+              window.MisrUX ? window.MisrUX.t('locBlockedTitle') : 'Location Blocked',
+              window.MisrUX ? window.MisrUX.t('locBlockedDesc') : 'Allow location access for live positioning.'
+            );
+          } else if (error.code === 2) {
+            state.lastGpsAlertKey = 'disabled';
+            showGpsAlert(
+              'Location Unavailable',
+              'Location Services are unavailable here. Search and routing still work.'
+            );
+          }
         },
         { enableHighAccuracy: true, timeout: 8000 }
       );
       navigator.geolocation.watchPosition(
-        (pos) => onGpsFix(pos.coords),
+        (pos) => {
+          state.lastGpsAlertKey = null;
+          hideGpsAlert();
+          onGpsFix(pos.coords);
+        },
         (error) => {
-          state.lastGpsAlertKey = error.code === 1 ? 'blocked' : 'disabled';
-          showGpsAlert(
-            error.code === 1 ? (window.MisrUX ? window.MisrUX.t('locBlockedTitle') : 'Location Blocked') : 'GPS Unavailable',
-            error.code === 1
-              ? (window.MisrUX ? window.MisrUX.t('locBlockedDesc') : 'Allow location access for live compass tracking.')
-              : 'Move outdoors or enable Location Services, then tap Enable.'
-          );
+          if (error.code === 1) {
+            state.lastGpsAlertKey = 'blocked';
+            showGpsAlert(
+              window.MisrUX ? window.MisrUX.t('locBlockedTitle') : 'Location Blocked',
+              window.MisrUX ? window.MisrUX.t('locBlockedDesc') : 'Allow location access for live positioning.'
+            );
+          } else if (error.code === 2) {
+            state.lastGpsAlertKey = 'disabled';
+            showGpsAlert(
+              'Location Unavailable',
+              'Location Services are unavailable here. Search and routing still work.'
+            );
+          }
         },
         { enableHighAccuracy: true, maximumAge: 3000, timeout: 12000 }
       );

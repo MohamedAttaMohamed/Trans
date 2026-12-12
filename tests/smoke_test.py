@@ -51,6 +51,11 @@ class LaunchSmokeTests(unittest.TestCase):
             self.assertIn("police academy", aliases.lower())
             self.assertIn("اكاديمية الشرطة", aliases)
 
+    def test_geolocation_timeout_does_not_surface_gps_unavailable_error(self):
+        app = (ROOT / "app.js").read_text()
+        self.assertIn("else if (error.code === 2)", app)
+        self.assertNotIn("showGpsAlert('GPS Unavailable'", app)
+
 
 if __name__ == "__main__":
     unittest.main()

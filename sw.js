@@ -1,4 +1,4 @@
-const CACHE_NAME = 'misrnav-v10';
+const CACHE_NAME = 'misrnav-v11';
 const APP_SHELL = [
   './',
   './index.html',
