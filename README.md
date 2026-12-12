@@ -6,6 +6,33 @@ MisrNav is a high-performance, zero-network, privacy-first navigation and transi
 
 ---
 
+## 📖 About & The Idea
+
+Navigating Egypt's dense urban corridors and inter-city networks requires more than generic turn-by-turn maps. Commuters face underground dead zones, multi-modal transfers (Metro → Microbus → LRT → Railway), dynamic informal transit hubs, restricted zones, and expensive mobile data.
+
+**MisrNav** unifies three specialized Egyptian mapping & transit systems into a single **zero-network, zero-tracking static bundle**:
+1. **Hukuf Map**: Compact WebAssembly vector map of Egypt, 105K-node A* arterial routing, personal survival pins (Home, Work/Uni, Flag, Urgent, Star, Breadcrumbs), and arterial Microbus safe-zones.
+2. **Sekka & Transport**: Complete bilingual transit graph covering Cairo Metro Lines 1, 2, 3, LRT, Monorail East, Ring Road BRT, and 18 Egyptian Railways inter-city stations—complete with EGP fare estimation and operating timetables.
+3. **Tariqi**: Restricted / military zone overlays with route intersection warnings and native Arabic RTL label shaping.
+
+**Core Philosophy:** Everything—maps, routing, search, transit planning, Qibla/prayer math, cost comparison, and personal places—works **100% offline** in the browser or WebView without any backend server, API keys, or analytics.
+
+---
+
+## 🛠️ Technologies & Stack
+
+| Layer | Technologies Used |
+|-------|-------------------|
+| **Map Rendering** | MapLibre GL JS, PMTiles (`pmtiles.js`), Mapbox GL RTL Text Plugin (`mapbox-gl-rtl-text.js`) |
+| **Offline Data & Binary Storage** | WebAssembly (`.wasm`) memory-mapped archives (`egypt_tiles.wasm`, `egypt_roads.wasm`, `egypt_glyphs.wasm`), JSON Geo-datasets |
+| **Routing & Graph Algorithms** | Custom HKRG v2 Contracted Graph A* Router (`binary_router.js`), Transfer-penalized Multi-Modal Transit BFS/Dijkstra (`transit_planner.js`), Point-in-Polygon zone checks |
+| **Frontend & UI** | Vanilla ES6+ JavaScript, HTML5, CSS3 (AMOLED Dark & WCAG AA High Contrast, CSS Logical/RTL support), Inline SVG (Schematic Metro Map) |
+| **Device & Browser APIs** | Geolocation API, DeviceOrientation Compass, Web Speech API (`speechSynthesis` AR/EN TTS), Vibration API (Haptics), `localStorage` + JSON File Export/Import |
+| **Astronomical & Utility Math** | Offline Solar Declination & Equation of Time (Egyptian General Authority of Survey prayer times), Spherical Trigonometry (Qibla bearing & Haversine) |
+| **Deployment** | Zero-build static bundle compatible with any HTTP server, PWA/WebView (Flutter & React Native), or `xloaderx9.html` / `xupdaterx9.html` pipeline |
+
+---
+
 ## 🚀 Key Features
 
 ### 🗺️ **Offline Map & Routing**
@@ -83,3 +110,14 @@ python3 -m http.server 8080
 ```
 
 Then open [http://localhost:8080/](http://localhost:8080/) in your browser.
+
+
+---
+
+## 👤 Author & Bio
+
+**Mohamed Atta Mohamed**  
+Software Engineer & Systems Builder focused on offline-first geospatial tools, Egyptian public transit optimization, and privacy-preserving mobile/web architectures.
+
+- **GitHub:** [@MohamedAttaMohamed](https://github.com/MohamedAttaMohamed)
+- **Repository:** [MohamedAttaMohamed/Trans](https://github.com/MohamedAttaMohamed/Trans)
